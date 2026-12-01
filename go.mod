@@ -3,7 +3,7 @@ module github.com/ormy-go/sqlserver
 go 1.25.0
 
 require (
-	github.com/microsoft/go-mssqldb v1.9.6
+	github.com/microsoft/go-mssqldb v1.12.0
 	github.com/ormy-go/ormy v0.0.0-00010101000000-000000000000
 )
 
@@ -14,8 +14,8 @@ require (
 	github.com/jinzhu/inflection v1.0.0 // indirect
 	github.com/jinzhu/now v1.1.5 // indirect
 	github.com/shopspring/decimal v1.4.0 // indirect
-	golang.org/x/crypto v0.52.0 // indirect
-	golang.org/x/text v0.37.0 // indirect
+	golang.org/x/crypto v0.55.0 // indirect
+	golang.org/x/text v0.41.0 // indirect
 )
 
 // shortcut: ormy has no tagged release yet, so this zero pseudo-version only resolves through the

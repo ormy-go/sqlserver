@@ -2,7 +2,13 @@ name: tests
 
 on:
   push:
+    branches: [main]
   pull_request:
+
+# shortcut: go.mod replaces ormy with ../ormy until ormy has a tagged release (ormy-go/ormy#14), so a
+# dependency change in ormy would fail the build here until this go.mod is tidied. Remove with #14.
+env:
+  GOFLAGS: -mod=mod
 
 permissions:
   contents: read
@@ -49,10 +55,8 @@ jobs:
       - name: Clone ormy next to this repo (go.mod replaces it with ../ormy)
         env:
           BRANCH: ${{ github.head_ref || github.ref_name }}
-          ORMY_CI_TOKEN: ${{ secrets.ORMY_CI_TOKEN }} # only needed while the repos are private
         run: |
           base=https://github.com/ormy-go
-          if [ -n "$ORMY_CI_TOKEN" ]; then base="https://x-access-token:$ORMY_CI_TOKEN@github.com/ormy-go"; fi
           if git ls-remote --exit-code --heads "$base/ormy.git" "$BRANCH" >/dev/null 2>&1; then
             git clone --quiet --depth 1 --branch "$BRANCH" "$base/ormy.git" ../ormy
           else
@@ -71,3 +75,43 @@ jobs:
 
       - name: Run tests
         run: go test -race -count=1 -v ./...
+
+  ormy-integration:
+    # Runs ormy's tests/ suite against this branch, so a driver change or dependency bump
+    # that breaks ormy fails here instead of after merge.
+    runs-on: ubuntu-latest
+    services:
+      mssql:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          TZ: Asia/Shanghai
+          ACCEPT_EULA: Y
+          MSSQL_SA_PASSWORD: LoremIpsum86
+        ports: ['9930:1433']
+        options: >-
+          --health-cmd="/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P ${MSSQL_SA_PASSWORD} -N -C -l 30 -Q \"SELECT 1\" || exit 1"
+          --health-start-period 10s --health-interval 10s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Clone ormy and the other drivers next to this repo
+        env:
+          DRIVER_BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          url=https://github.com/ormy-go/ormy.git
+          if git ls-remote --exit-code --heads "$url" "$DRIVER_BRANCH" >/dev/null 2>&1; then
+            git clone --quiet --depth 1 --branch "$DRIVER_BRANCH" "$url" ../ormy
+          else
+            git clone --quiet --depth 1 "$url" ../ormy
+          fi
+          cd ../ormy && ./.github/clone-drivers.sh
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+          cache: false
+      - name: Run ormy's integration tests on sqlserver
+        working-directory: ../ormy/tests
+        env:
+          GOFLAGS: -mod=mod
+          GORM_DIALECT: sqlserver
+          GORM_DSN: sqlserver://sa:LoremIpsum86@localhost:9930?database=master
+        run: go test -race -count=1 ./...

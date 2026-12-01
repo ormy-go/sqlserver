@@ -3,14 +3,14 @@ package sqlserver
 import (
 	"github.com/microsoft/go-mssqldb"
 
-	"gorm.io/gorm"
+	"github.com/ormy-go/ormy"
 )
 
 // The error codes to map mssql errors to gorm errors, here is a reference about error codes for mssql https://learn.microsoft.com/en-us/sql/relational-databases/errors-events/database-engine-events-and-errors?view=sql-server-ver16
 var errCodes = map[int32]error{
-	2627: gorm.ErrDuplicatedKey,
-	2601: gorm.ErrDuplicatedKey,
-	547:  gorm.ErrForeignKeyViolated,
+	2627: ormy.ErrDuplicatedKey,
+	2601: ormy.ErrDuplicatedKey,
+	547:  ormy.ErrForeignKeyViolated,
 }
 
 type ErrMessage struct {

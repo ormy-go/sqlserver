@@ -1,10 +1,10 @@
-module gorm.io/driver/sqlserver
+module github.com/ormy-go/sqlserver
 
 go 1.25.0
 
 require (
 	github.com/microsoft/go-mssqldb v1.9.6
-	gorm.io/gorm v1.31.2
+	github.com/ormy-go/ormy v0.0.0-00010101000000-000000000000
 )
 
 require (
@@ -17,3 +17,7 @@ require (
 	golang.org/x/crypto v0.52.0 // indirect
 	golang.org/x/text v0.37.0 // indirect
 )
+
+// shortcut: ormy has no tagged release yet, so this zero pseudo-version only resolves through the
+// replace below (local sibling checkout, also used by CI). Pin the first ormy tag before releasing this driver.
+replace github.com/ormy-go/ormy => ../ormy

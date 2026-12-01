@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"gorm.io/driver/sqlserver"
-	"gorm.io/gorm"
+	"github.com/ormy-go/ormy"
+	"github.com/ormy-go/sqlserver"
 )
 
 var sqlserverDSN = "sqlserver://gorm:LoremIpsum86@localhost:9930?database=gorm"
@@ -50,7 +50,7 @@ type Testtable5 struct {
 func (*Testtable5) TableName() string { return "testschema2.Testtables" }
 
 func TestAutomigrateTablesWithoutDefaultSchema(t *testing.T) {
-	db, err := gorm.Open(sqlserver.Open(sqlserverDSN))
+	db, err := ormy.Open(sqlserver.Open(sqlserverDSN))
 	if err != nil {
 		t.Error(err)
 	}
@@ -107,7 +107,7 @@ type Testtable6 struct {
 func (*Testtable6) TableName() string { return "testtable" }
 
 func TestCreateIndex(t *testing.T) {
-	db, err := gorm.Open(sqlserver.Open(sqlserverDSN))
+	db, err := ormy.Open(sqlserver.Open(sqlserverDSN))
 	if err != nil {
 		t.Error(err)
 	}
@@ -132,7 +132,7 @@ type TestTableDefaultValue struct {
 func (*TestTableDefaultValue) TableName() string { return "test_table_default_value" }
 
 func TestReMigrateTableFieldsWithoutDefaultValue(t *testing.T) {
-	db, err := gorm.Open(sqlserver.Open(sqlserverDSN))
+	db, err := ormy.Open(sqlserver.Open(sqlserverDSN))
 	if err != nil {
 		t.Error(err)
 	}
@@ -174,9 +174,9 @@ func TestReMigrateTableFieldsWithoutDefaultValue(t *testing.T) {
 	}
 }
 
-func testGetMigrateColumns(db *gorm.DB, dst interface{}) (columnsWithDefault, columnsWithoutDefault []string, err error) {
+func testGetMigrateColumns(db *ormy.DB, dst interface{}) (columnsWithDefault, columnsWithoutDefault []string, err error) {
 	migrator := db.Migrator()
-	var columnTypes []gorm.ColumnType
+	var columnTypes []ormy.ColumnType
 	if columnTypes, err = migrator.ColumnTypes(dst); err != nil {
 		return
 	}
@@ -217,7 +217,7 @@ type TestTableFieldUnique struct {
 func (*TestTableFieldUnique) TableName() string { return "test_table_field_unique" }
 
 func TestHasConstraint(t *testing.T) {
-	db, err := gorm.Open(sqlserver.Open(sqlserverDSN))
+	db, err := ormy.Open(sqlserver.Open(sqlserverDSN))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -239,7 +239,7 @@ func TestHasConstraint(t *testing.T) {
 }
 
 func TestMigrator_MigrateColumnComment(t *testing.T) {
-	db, err := gorm.Open(sqlserver.Open(sqlserverDSN))
+	db, err := ormy.Open(sqlserver.Open(sqlserverDSN))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -282,7 +282,7 @@ func TestMigrator_MigrateColumnComment(t *testing.T) {
 }
 
 func TestMigrator_GetIndexes(t *testing.T) {
-	db, err := gorm.Open(sqlserver.Open(sqlserverDSN))
+	db, err := ormy.Open(sqlserver.Open(sqlserverDSN))
 	if err != nil {
 		t.Fatal(err)
 	}

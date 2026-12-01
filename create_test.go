@@ -3,8 +3,8 @@ package sqlserver_test
 import (
 	"testing"
 
-	"gorm.io/driver/sqlserver"
-	"gorm.io/gorm"
+	"github.com/ormy-go/ormy"
+	"github.com/ormy-go/sqlserver"
 )
 
 type testSchemaUser struct {
@@ -16,7 +16,7 @@ func (testSchemaUser) TableName() string {
 	return "users"
 }
 
-func setupSchemaTable(t *testing.T, db *gorm.DB) {
+func setupSchemaTable(t *testing.T, db *ormy.DB) {
 	t.Helper()
 
 	if err := db.Exec("CREATE SCHEMA testschema").Error; err != nil {
@@ -42,7 +42,7 @@ func setupSchemaTable(t *testing.T, db *gorm.DB) {
 	}
 }
 
-func assertUser(t *testing.T, db *gorm.DB, id int64, name string) {
+func assertUser(t *testing.T, db *ormy.DB, id int64, name string) {
 	t.Helper()
 
 	var got testSchemaUser
@@ -56,7 +56,7 @@ func assertUser(t *testing.T, db *gorm.DB, id int64, name string) {
 }
 
 func TestCreateWithSchemaTable(t *testing.T) {
-	db, err := gorm.Open(sqlserver.Open(sqlserverDSN))
+	db, err := ormy.Open(sqlserver.Open(sqlserverDSN))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -74,7 +74,7 @@ func TestCreateWithSchemaTable(t *testing.T) {
 }
 
 func TestSaveWithSchemaTable(t *testing.T) {
-	db, err := gorm.Open(sqlserver.Open(sqlserverDSN))
+	db, err := ormy.Open(sqlserver.Open(sqlserverDSN))
 	if err != nil {
 		t.Fatal(err)
 	}

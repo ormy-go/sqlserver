@@ -3,12 +3,12 @@ package sqlserver
 import (
 	"reflect"
 
-	"gorm.io/gorm"
-	"gorm.io/gorm/callbacks"
-	"gorm.io/gorm/clause"
+	"github.com/ormy-go/ormy"
+	"github.com/ormy-go/ormy/callbacks"
+	"github.com/ormy-go/ormy/clause"
 )
 
-func Create(db *gorm.DB) {
+func Create(db *ormy.DB) {
 	if db.Error != nil {
 		return
 	}
@@ -123,7 +123,7 @@ func Create(db *gorm.DB) {
 			rows, err := db.Statement.ConnPool.QueryContext(db.Statement.Context, db.Statement.SQL.String(), db.Statement.Vars...)
 			if db.AddError(err) == nil {
 				defer rows.Close()
-				gorm.Scan(rows, db, gorm.ScanUpdate|gorm.ScanOnConflictDoNothing)
+				ormy.Scan(rows, db, ormy.ScanUpdate|ormy.ScanOnConflictDoNothing)
 				if db.Statement.Result != nil {
 					db.Statement.Result.RowsAffected = db.RowsAffected
 				}
@@ -141,7 +141,7 @@ func Create(db *gorm.DB) {
 	}
 }
 
-func MergeCreate(db *gorm.DB, onConflict clause.OnConflict, values clause.Values) bool {
+func MergeCreate(db *ormy.DB, onConflict clause.OnConflict, values clause.Values) bool {
 	db.Statement.WriteString("MERGE INTO ")
 	db.Statement.WriteQuoted(clause.Table{Name: clause.CurrentTable})
 	db.Statement.WriteString(" USING (VALUES")
@@ -213,7 +213,7 @@ func MergeCreate(db *gorm.DB, onConflict clause.OnConflict, values clause.Values
 	return hasOutput
 }
 
-func outputInserted(db *gorm.DB) (hasOutput bool) {
+func outputInserted(db *ormy.DB) (hasOutput bool) {
 	if db.Statement.Schema != nil && len(db.Statement.Schema.FieldsWithDefaultDBValue) > 0 {
 		for _, field := range db.Statement.Schema.FieldsWithDefaultDBValue {
 			if hasOutput {

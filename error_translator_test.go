@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"gorm.io/gorm"
+	"github.com/ormy-go/ormy"
 
 	"github.com/microsoft/go-mssqldb"
 )
@@ -25,17 +25,17 @@ func TestDialector_Translate(t *testing.T) {
 		{
 			name: "it should return ErrDuplicatedKey error if the error number is 2627",
 			args: args{err: mssql.Error{Number: 2627}},
-			want: gorm.ErrDuplicatedKey,
+			want: ormy.ErrDuplicatedKey,
 		},
 		{
 			name: "it should return ErrDuplicatedKey error if the error number is 2601",
 			args: args{err: mssql.Error{Number: 2601}},
-			want: gorm.ErrDuplicatedKey,
+			want: ormy.ErrDuplicatedKey,
 		},
 		{
 			name: "it should return ErrForeignKeyViolated the error number is 547",
 			args: args{err: mssql.Error{Number: 547}},
-			want: gorm.ErrForeignKeyViolated,
+			want: ormy.ErrForeignKeyViolated,
 		},
 	}
 	for _, tt := range tests {

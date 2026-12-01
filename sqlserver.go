@@ -8,19 +8,19 @@ import (
 	"strings"
 
 	_ "github.com/microsoft/go-mssqldb"
-	"gorm.io/gorm"
-	"gorm.io/gorm/callbacks"
-	"gorm.io/gorm/clause"
-	"gorm.io/gorm/logger"
-	"gorm.io/gorm/migrator"
-	"gorm.io/gorm/schema"
+	"github.com/ormy-go/ormy"
+	"github.com/ormy-go/ormy/callbacks"
+	"github.com/ormy-go/ormy/clause"
+	"github.com/ormy-go/ormy/logger"
+	"github.com/ormy-go/ormy/migrator"
+	"github.com/ormy-go/ormy/schema"
 )
 
 type Config struct {
 	DriverName        string
 	DSN               string
 	DefaultStringSize int
-	Conn              gorm.ConnPool
+	Conn              ormy.ConnPool
 }
 
 type Dialector struct {
@@ -31,15 +31,15 @@ func (dialector Dialector) Name() string {
 	return "sqlserver"
 }
 
-func Open(dsn string) gorm.Dialector {
+func Open(dsn string) ormy.Dialector {
 	return &Dialector{Config: &Config{DSN: dsn}}
 }
 
-func New(config Config) gorm.Dialector {
+func New(config Config) ormy.Dialector {
 	return &Dialector{Config: &config}
 }
 
-func (dialector Dialector) Initialize(db *gorm.DB) (err error) {
+func (dialector Dialector) Initialize(db *ormy.DB) (err error) {
 	// register callbacks
 	callbacks.RegisterDefaultCallbacks(db, &callbacks.Config{
 		CreateClauses: []string{"INSERT", "VALUES", "ON CONFLICT"},
@@ -73,7 +73,7 @@ func (dialector Dialector) ClauseBuilders() map[string]clause.ClauseBuilder {
 	return map[string]clause.ClauseBuilder{
 		"LIMIT": func(c clause.Clause, builder clause.Builder) {
 			if limit, ok := c.Expression.(clause.Limit); ok {
-				if stmt, ok := builder.(*gorm.Statement); ok {
+				if stmt, ok := builder.(*ormy.Statement); ok {
 					if _, ok := stmt.Clauses["ORDER BY"]; !ok {
 						if stmt.Schema != nil && stmt.Schema.PrioritizedPrimaryField != nil {
 							builder.WriteString("ORDER BY ")
@@ -103,7 +103,7 @@ func (dialector Dialector) ClauseBuilders() map[string]clause.ClauseBuilder {
 		},
 		"RETURNING": func(c clause.Clause, builder clause.Builder) {
 			if returning, ok := c.Expression.(clause.Returning); ok {
-				if stmt, ok := builder.(*gorm.Statement); ok {
+				if stmt, ok := builder.(*ormy.Statement); ok {
 					var outputTable string
 					if _, ok := stmt.Clauses["UPDATE"]; ok {
 						outputTable = "INSERTED"
@@ -136,7 +136,7 @@ func (dialector Dialector) DefaultValueOf(field *schema.Field) clause.Expression
 	return clause.Expr{SQL: "NULL"}
 }
 
-func (dialector Dialector) Migrator(db *gorm.DB) gorm.Migrator {
+func (dialector Dialector) Migrator(db *ormy.DB) ormy.Migrator {
 	return Migrator{migrator.Migrator{Config: migrator.Config{
 		DB:                          db,
 		Dialector:                   dialector,
@@ -144,7 +144,7 @@ func (dialector Dialector) Migrator(db *gorm.DB) gorm.Migrator {
 	}}}
 }
 
-func (dialector Dialector) BindVarTo(writer clause.Writer, stmt *gorm.Statement, v interface{}) {
+func (dialector Dialector) BindVarTo(writer clause.Writer, stmt *ormy.Statement, v interface{}) {
 	writer.WriteString("@p")
 	writer.WriteString(strconv.Itoa(len(stmt.Vars)))
 }
@@ -246,12 +246,12 @@ func (dialector Dialector) dataTypeOf(field *schema.Field) string {
 	return string(field.DataType)
 }
 
-func (dialectopr Dialector) SavePoint(tx *gorm.DB, name string) error {
+func (dialectopr Dialector) SavePoint(tx *ormy.DB, name string) error {
 	tx.Exec("SAVE TRANSACTION " + name)
 	return nil
 }
 
-func (dialectopr Dialector) RollbackTo(tx *gorm.DB, name string) error {
+func (dialectopr Dialector) RollbackTo(tx *ormy.DB, name string) error {
 	tx.Exec("ROLLBACK TRANSACTION " + name)
 	return nil
 }

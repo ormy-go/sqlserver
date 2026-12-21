@@ -119,8 +119,13 @@ func Create(db *ormy.DB) {
 	}
 
 	if !db.DryRun && db.Error == nil {
+		// Older ormy releases only expose the unannotated SQL builder.
+		query := db.Statement.SQL.String()
+		if stmt, ok := any(db.Statement).(interface{ SQLForExecution() string }); ok {
+			query = stmt.SQLForExecution()
+		}
 		if db.Statement.Schema != nil && hasOutput {
-			rows, err := db.Statement.ConnPool.QueryContext(db.Statement.Context, db.Statement.SQL.String(), db.Statement.Vars...)
+			rows, err := db.Statement.ConnPool.QueryContext(db.Statement.Context, query, db.Statement.Vars...)
 			if db.AddError(err) == nil {
 				defer rows.Close()
 				ormy.Scan(rows, db, ormy.ScanUpdate|ormy.ScanOnConflictDoNothing)
@@ -129,7 +134,7 @@ func Create(db *ormy.DB) {
 				}
 			}
 		} else {
-			result, err := db.Statement.ConnPool.ExecContext(db.Statement.Context, db.Statement.SQL.String(), db.Statement.Vars...)
+			result, err := db.Statement.ConnPool.ExecContext(db.Statement.Context, query, db.Statement.Vars...)
 			if db.AddError(err) == nil {
 				db.RowsAffected, _ = result.RowsAffected()
 				if db.Statement.Result != nil {
